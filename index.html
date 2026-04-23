@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
+    <meta name="description" content="Master Spanish - An addictive learning platform with gamification and AI feedback">
+    <meta name="theme-color" content="#6366f1">
+    <title>LingoMaster - Learn Spanish | AI-Powered Language Learning</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js for analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #c7d2fe;
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #818cf8;
+        }
+        
+        /* Animations */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        .animate-slide-in {
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        .animate-pulse-fast {
+            animation: pulse 1s ease-in-out infinite;
+        }
+        
+        .shake-animation {
+            animation: shake 0.3s ease-in-out;
+        }
+        
+        /* Progress ring */
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.5s;
+        }
+        
+        /* Mobile optimizations */
+        @media (max-width: 640px) {
+            .container {
+                padding-left: 1rem;
+                padding-right: 1rem;
+            }
+        }
+        
+        /* Skeleton loading */
+        .skeleton {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+        }
+        
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        
+        /* Modal backdrop */
+        .modal-backdrop {
+            backdrop-filter: blur(4px);
+        }
+        
+        /* Progress bar fill animation */
+        .progress-fill {
+            transition: width 0.5s ease-out;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-indigo-50 via-white to-purple-50 min-h-screen">
+    
+    <!-- App Container -->
+    <div id="app" class="max-w-7xl mx-auto"></div>
+
+    <script>
+        // ==================== DATA MODELS ====================
+        
+        // Course Modules with Spanish Content
+        const MODULES = [
+            {
+                id: 1,
+                title: "¡Hola! Basic Greetings",
+                description: "Master essential Spanish greetings and introductions",
+                icon: "fa-hand-peace",
+                color: "from-green-500 to-emerald-500",
+                lessons: [
+                    { id: 1, title: "Hello & Goodbye", content: "Learn to say 'Hola' (Hello) and 'Adiós' (Goodbye)", duration: "5 min", points: 50, quiz: { question: "How do you say 'Hello' in Spanish?", options: ["Adiós", "Hola", "Gracias", "Por favor"], correct: 1 } },
+                    { id: 2, title: "Introductions", content: "Introduce yourself with 'Me llamo...' (My name is...)", duration: "5 min", points: 50, quiz: { question: "How do you introduce yourself?", options: ["Me llamo", "Cómo estás", "Buenos días", "Señor"], correct: 0 } }
+                ],
+                pointsReward: 100
+            },
+            {
+                id: 2,
+                title: "Numbers & Counting",
+                description: "Learn numbers 1-20 and basic counting",
+                icon: "fa-calculator",
+                color: "from-blue-500 to-cyan-500",
+                lessons: [
+                    { id: 3, title: "Numbers 1-10", content: "Uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez", duration: "5 min", points: 50, quiz: { question: "What is 'five' in Spanish?", options: ["Cuatro", "Seis", "Cinco", "Tres"], correct: 2 } },
+                    { id: 4, title: "Numbers 11-20", content: "Once, doce, trece, catorce, quince, dieciséis, etc.", duration: "5 min", points: 50, quiz: { question: "What is 'fifteen' in Spanish?", options: ["Catorce", "Quince", "Dieciseis", "Trece"], correct: 1 } }
+                ],
+                pointsReward: 100
+            },
+            {
+                id: 3,
+                title: "Common Phrases",
+                description: "Everyday expressions you'll use constantly",
+                icon: "fa-comments",
+                color: "from-purple-500 to-pink-500",
+                lessons: [
+                    { id: 5, title: "Polite Expressions", content: "Por favor (Please), Gracias (Thank you), De nada (You're welcome)", duration: "5 min", points: 50, quiz: { question: "How do you say 'Please'?", options: ["Gracias", "Por favor", "Perdón", "Salud"], correct: 1 } },
+                    { id: 6, title: "Questions", content: "¿Cómo estás? (How are you?), ¿Qué tal? (What's up?)", duration: "5 min", points: 50, quiz: { question: "What does '¿Cómo estás?' mean?", options: ["Where are you?", "How are you?", "What is this?", "Who are you?"], correct: 1 } }
+                ],
+                pointsReward: 100
+            },
+            {
+                id: 4,
+                title: "Food & Dining",
+                description: "Order food and talk about meals",
+                icon: "fa-utensils",
+                color: "from-orange-500 to-red-500",
+                lessons: [
+                    { id: 7, title: "Food Vocabulary", content: "Comida (food), Agua (water), Pan (bread), Queso (cheese)", duration: "5 min", points: 50, quiz: { question: "What is 'water' in Spanish?", options: ["Vino", "Leche", "Agua", "Café"], correct: 2 } },
+                    { id: 8, title: "Ordering Food", content: "Quisiera... (I would like...), La cuenta, por favor (The check, please)", duration: "5 min", points: 50, quiz: { question: "How do you ask for the check?", options: ["La cuenta, por favor", "Quiero comer", "Dónde está", "Buen provecho"], correct: 0 } }
+                ],
+                pointsReward: 100
+            },
+            {
+                id: 5,
+                title: "Family & Friends",
+                description: "Talk about your loved ones",
+                icon: "fa-users",
+                color: "from-rose-500 to-pink-500",
+                lessons: [
+                    { id: 9, title: "Family Members", content: "Madre (Mother), Padre (Father), Hermano (Brother), Hermana (Sister)", duration: "5 min", points: 50, quiz: { question: "What is 'brother' in Spanish?", options: ["Hermana", "Hermano", "Primo", "Tío"], correct: 1 } },
+                    { id: 10, title: "Describing People", content: "Alto (Tall), Bajo (Short), Joven (Young), Viejo (Old)", duration: "5 min", points: 50, quiz: { question: "What does 'alto' mean?", options: ["Short", "Old", "Tall", "Young"], correct: 2 } }
+                ],
+                pointsReward: 100
+            },
+            {
+                id: 6,
+                title: "Travel & Directions",
+                description: "Navigate Spanish-speaking countries",
+                icon: "fa-map-marked-alt",
+                color: "from-teal-500 to-green-500",
+                lessons: [
+                    { id: 11, title: "Getting Around", content: "¿Dónde está...? (Where is...?), A la derecha (To the right), A la izquierda (To the left)", duration: "5 min", points: 50, quiz: { question: "What is 'to the right'?", options: ["A la izquierda", "Derecho", "A la derecha", "Recto"], correct: 2 } },
+                    { id: 12, title: "Transportation", content: "El tren (Train), El autobús (Bus), El avión (Plane)", duration: "5 min", points: 50, quiz: { question: "What is 'airplane'?", options: ["Tren", "Autobús", "Coche", "Avión"], correct: 3 } }
+                ],
+                pointsReward: 100
+            },
+            {
+                id: 7,
+                title: "Weather & Time",
+                description: "Discuss weather and tell time",
+                icon: "fa-cloud-sun",
+                color: "from-yellow-500 to-orange-500",
+                lessons: [
+                    { id: 13, title: "Weather Expressions", content: "Hace sol (It's sunny), Hace frío (It's cold), Llueve (It's raining)", duration: "5 min", points: 50, quiz: { question: "What is 'It's raining'?", options: ["Hace sol", "Hace viento", "Llueve", "Nieva"], correct: 2 } },
+                    { id: 14, title: "Telling Time", content: "¿Qué hora es? (What time is it?), Es la una (It's one o'clock)", duration: "5 min", points: 50, quiz: { question: "How do you ask for the time?", options: ["Qué día es", "Qué hora es", "Cuándo", "Qué tiempo"], correct: 1 } }
+                ],
+                pointsReward: 100
+            },
+            {
+                id: 8,
+                title: "Final Challenge",
+                description: "Combine everything you've learned!",
+                icon: "fa-trophy",
+                color: "from-yellow-500 to-amber-500",
+                lessons: [
+                    { id: 15, title: "Review & Practice", content: "Comprehensive review of all modules", duration: "10 min", points: 100, quiz: { question: "How do you say 'Thank you very much'?", options: ["Muchas gracias", "Por favor", "De nada", "Lo siento"], correct: 0 } }
+                ],
+                pointsReward: 200
+            }
+        ];
+        
+        // Badges
+        const BADGES = [
+            { id: 1, name: "First Step", description: "Complete your first lesson", icon: "fa-shoe-prints", requirement: 1 },
+            { id: 2, name: "Quick Learner", description: "Complete 5 lessons", icon: "fa-rocket", requirement: 5 },
+            { id: 3, name: "Dedicated", description: "7-day streak", icon: "fa-calendar-check", requirement: 7 },
+            { id: 4, name: "Module Master 1", description: "Complete Module 1", icon: "fa-medal", requirement: "module1" },
+            { id: 5, name: "Module Master 2", description: "Complete Module 2", icon: "fa-medal", requirement: "module2" },
+            { id: 6, name: "Module Master 3", description: "Complete Module 3", icon: "fa-medal", requirement: "module3" },
+            { id: 7, name: "Module Master 4", description: "Complete Module 4", icon: "fa-medal", requirement: "module4" },
+            { id: 8, name: "Module Master 5", description: "Complete Module 5", icon: "fa-medal", requirement: "module5" },
+            { id: 9, name: "Module Master 6", description: "Complete Module 6", icon: "fa-medal", requirement: "module6" },
+            { id: 10, name: "Module Master 7", description: "Complete Module 7", icon: "fa-medal", requirement: "module7" },
+            { id: 11, name: "Graduate", description: "Complete all 8 modules", icon: "fa-graduation-cap", requirement: "all" },
+            { id: 12, name: "High Score", description: "Earn 1000 points", icon: "fa-star", requirement: 1000 }
+        ];
+        
+        // ==================== APP STATE ====================
+        
+        let appState = {
+            user: {
+                name: "Alex",
+                email: "alex@example.com",
+                enrolledAt: new Date().toISOString(),
+                totalPoints: 0,
+                currentStreak: 0,
+                longestStreak: 0,
+                lastActiveAt: new Date().toISOString(),
+                badges: [],
+                achievements: []
+            },
+            progress: {
+                completedLessons: [],
+                lessonScores: {},
+                moduleCompletions: {}
+            },
+            submissions: [],
+            community: {
+                posts: [
+                    { id: 1, userId: "user1", userName: "Maria", content: "Just finished Module 1! ¡Hola a todos! 🎉", likes: 15, comments: [], createdAt: new Date() },
+                    { id: 2, userId: "user2", userName: "Carlos", content: "The AI feedback really helped me improve my pronunciation!", likes: 8, comments: [], createdAt: new Date() }
+                ],
+                comments: {}
+            },
+            leaderboard: [
+                { name: "Juan", points: 2450, streak: 15, avatar: "🐯" },
+                { name: "Elena", points: 1980, streak: 12, avatar: "🦊" },
+                { name: "Miguel", points: 1560, streak: 10, avatar: "🐧" },
+                { name: "Sofia", points: 1430, streak: 8, avatar: "🐨" },
+                { name: "Alex", points: 0, streak: 0, avatar: "👤" }
+            ],
+            currentView: "dashboard",
+            selectedModule: null,
+            selectedLesson: null,
+            showAIFeedback: false,
+            currentSubmission: null,
+            showPaymentModal: false,
+            isEnrolled: false,
+            showToast: null
+        };
+        
+        // ==================== HELPER FUNCTIONS ====================
+        
+        function saveState() {
+            localStorage.setItem('lingomaster_state', JSON.stringify({
+                user: appState.user,
+                progress: appState.progress,
+                submissions: appState.submissions,
+                community: appState.community,
+                isEnrolled: appState.isEnrolled
+            }));
+        }
+        
+        function loadState() {
+            const saved = localStorage.getItem('lingomaster_state');
+            if (saved) {
+                const data = JSON.parse(saved);
+                appState.user = { ...appState.user, ...data.user };
+                appState.progress = data.progress;
+                appState.submissions = data.submissions;
+                appState.community = data.community;
+                appState.isEnrolled = data.isEnrolled;
+                
+                // Update leaderboard
+                const userEntry = appState.leaderboard.find(l => l.name === appState.user.name);
+                if (userEntry) {
+                    userEntry.points = appState.user.totalPoints;
+                    userEntry.streak = appState.user.currentStreak;
+                }
+            }
+        }
+        
+        function showToast(message, type = "success") {
+            appState.showToast = { message, type };
+            render();
+            setTimeout(() => {
+                appState.showToast = null;
+                render();
+            }, 3000);
+        }
+        
+        function checkStreak() {
+            const lastActive = new Date(appState.user.lastActiveAt);
+            const today = new Date();
+            const yesterday = new Date();
+            yesterday.setDate(yesterday.getDate() - 1);
+            
+            if (lastActive.toDateString() === today.toDateString()) {
+                return;
+            }
+            
+            if (lastActive.toDateString() === yesterday.toDateString()) {
+                appState.user.currentStreak++;
+                if (appState.user.currentStreak > appState.user.longestStreak) {
+                    appState.user.longestStreak = appState.user.currentStreak;
+                }
+                showToast(`🔥 ${appState.user.currentStreak} day streak! Keep going!`, "success");
+            } else {
+                if (appState.user.currentStreak > 0) {
+                    showToast(`💔 Streak reset! You had ${appState.user.currentStreak} days. Start fresh!`, "warning");
+                }
+                appState.user.currentStreak = 1;
+            }
+            
+            appState.user.lastActiveAt = today.toISOString();
+            checkBadges();
+            saveState();
+        }
+        
+        function addPoints(points, reason) {
+            appState.user.totalPoints += points;
+            showToast(`+${points} points! ${reason || 'Great job!'} 🎉`, "success");
+            checkBadges();
+            saveState();
+        }
+        
+        function checkBadges() {
+            const earnedBadgeIds = appState.user.badges.map(b => b.id);
+            
+            for (const badge of BADGES) {
+                if (earnedBadgeIds.includes(badge.id)) continue;
+                
+                let earned = false;
+                
+                if (badge.requirement === 1 && appState.progress.completedLessons.length >= 1) earned = true;
+                else if (badge.requirement === 5 && appState.progress.completedLessons.length >= 5) earned = true;
+                else if (badge.requirement === 7 && appState.user.currentStreak >= 7) earned = true;
+                else if (badge.requirement === "module1" && appState.progress.moduleCompletions[1]) earned = true;
+                else if (badge.requirement === "module2" && appState.progress.moduleCompletions[2]) earned = true;
+                else if (badge.requirement === "module3" && appState.progress.moduleCompletions[3]) earned = true;
+                else if (badge.requirement === "module4" && appState.progress.moduleCompletions[4]) earned = true;
+                else if (badge.requirement === "module5" && appState.progress.moduleCompletions[5]) earned = true;
+                else if (badge.requirement === "module6" && appState.progress.moduleCompletions[6]) earned = true;
+                else if (badge.requirement === "module7" && appState.progress.moduleCompletions[7]) earned = true;
+                else if (badge.requirement === "all" && Object.keys(appState.progress.moduleCompletions).length === 8) earned = true;
+                else if (badge.requirement === 1000 && appState.user.totalPoints >= 1000) earned = true;
+                
+                if (earned) {
+                    appState.user.badges.push(badge);
+                    showToast(`🏆 Badge Unlocked: ${badge.name}! ${badge.description}`, "success");
+                    addPoints(50, `Earned ${badge.name} badge!`);
+                }
+            }
+            
+            // Check graduation
+            if (Object.keys(appState.progress.moduleCompletions).length === 8 && !appState.user.badges.find(b => b.name === "Graduate")) {
+                showToast("🎓 GRADUATION! You've mastered all 8 modules! 🎉🎉🎉", "success");
+                addPoints(500, "Graduation bonus!");
+            }
+        }
+        
+        function completeLesson(moduleId, lessonId, score) {
+            const lessonKey = `${moduleId}_${lessonId}`;
+            
+            if (appState.progress.completedLessons.includes(lessonKey)) {
+                showToast("Lesson already completed!", "warning");
+                return false;
+            }
+            
+            appState.progress.completedLessons.push(lessonKey);
+            appState.progress.lessonScores[lessonKey] = score;
+            
+            const module = MODULES.find(m => m.id === moduleId);
+            const lesson = module.lessons.find(l => l.id === lessonId);
+            addPoints(lesson.points, `Completed: ${lesson.title}`);
+            
+            // Check if module is complete
+            const moduleLessons = module.lessons.map(l => `${moduleId}_${l.id}`);
+            const completedInModule = moduleLessons.filter(l => appState.progress.completedLessons.includes(l));
+            
+            if (completedInModule.length === moduleLessons.length && !appState.progress.moduleCompletions[moduleId]) {
+                appState.progress.moduleCompletions[moduleId] = true;
+                addPoints(module.pointsReward, `Completed ${module.title} module!`);
+                checkBadges();
+            }
+            
+            checkStreak();
+            saveState();
+            return true;
+        }
+        
+        function simulateAIFeedback(submissionText) {
+            // Simulate Claude API response
+            return new Promise((resolve) => {
+                setTimeout(() => {
+                    const feedbacks = [
+                        {
+                            strengths: "Great use of vocabulary! Your sentence structure is improving.",
+                            improvements: "Try to practice the pronunciation of 'rr' sound. Watch for gender agreements (el/la).",
+                            nextAction: "Review Module 2's numbers section and try counting from 1-20 out loud."
+                        },
+                        {
+                            strengths: "Excellent progress! Your grammar is becoming more natural.",
+                            improvements: "Focus on verb conjugations, especially for irregular verbs.",
+                            nextAction: "Complete the next lesson on family vocabulary to expand your word bank."
+                        },
+                        {
+                            strengths: "Your understanding of basic phrases is solid!",
+                            improvements: "Work on your listening comprehension with Spanish music or podcasts.",
+                            nextAction: "Practice the dialogue from this lesson with a friend or language partner."
+                        }
+                    ];
+                    resolve(feedbacks[Math.floor(Math.random() * feedbacks.length)]);
+                }, 500); // Simulated 500ms response (under 30 seconds)
+            });
+        }
+        
+        function handleSubmission(moduleId, lessonId, text) {
+            const submission = {
+                id: Date.now(),
+                moduleId,
+                lessonId,
+                content: text,
+                timestamp: new Date()
+            };
+            appState.submissions.push(submission);
+            
+            showToast("🤖 AI is analyzing your submission...", "info");
+            
+            simulateAIFeedback(text).then(feedback => {
+                appState.currentSubmission = { ...submission, feedback };
+                appState.showAIFeedback = true;
+                render();
+                addPoints(25, "Submitted work for AI feedback!");
+            });
+        }
+        
+        function enrollUser() {
+            appState.isEnrolled = true;
+            appState.user.enrolledAt = new Date().toISOString();
+            saveState();
+            showToast("🎉 Welcome to LingoMaster! Your learning journey begins now!", "success");
+            render();
+        }
+        
+        // ==================== UI COMPONENTS ====================
+        
+        function Header() {
+            const completedCount = appState.progress.completedLessons.length;
+            const totalLessons = MODULES.reduce((sum, m) => sum + m.lessons.length, 0);
+            const progressPercent = (completedCount / totalLessons) * 100;
+            
+            return `
+                <nav class="bg-white shadow-sm sticky top-0 z-50">
+                    <div class="container mx-auto px-4 py-3">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-2 cursor-pointer" onclick="renderView('dashboard')">
+                                <i class="fas fa-language text-indigo-600 text-2xl"></i>
+                                <h1 class="text-xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">LingoMaster</h1>
+                            </div>
+                            
+                            <div class="flex items-center space-x-4">
+                                <div class="hidden sm:flex items-center space-x-2 bg-orange-100 px-3 py-1 rounded-full">
+                                    <i class="fas fa-fire text-orange-500"></i>
+                                    <span class="font-semibold text-orange-700">${appState.user.currentStreak} day streak</span>
+                                </div>
+                                
+                                <div class="flex items-center space-x-2 bg-indigo-100 px-3 py-1 rounded-full">
+                                    <i class="fas fa-star text-yellow-500"></i>
+                                    <span class="font-semibold text-indigo-700">${appState.user.totalPoints} pts</span>
+                                </div>
+                                
+                                <div class="relative group">
+                                    <button class="flex items-center space-x-2 bg-gray-100 rounded-full px-3 py-1 hover:bg-gray-200 transition">
+                                        <i class="fas fa-user-circle text-gray-600 text-xl"></i>
+                                        <span class="hidden sm:inline">${appState.user.name}</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Progress Bar -->
+                        <div class="mt-3">
+                            <div class="flex justify-between text-sm text-gray-600 mb-1">
+                                <span>Overall Progress</span>
+                                <span>${completedCount}/${totalLessons} lessons</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+                                <div class="progress-fill bg-gradient-to-r from-indigo-500 to-purple-500 h-full rounded-full" style="width: ${progressPercent}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </nav>
+            `;
+        }
+        
+        function Dashboard() {
+            const completedCount = appState.progress.completedLessons.length;
+            const totalLessons = MODULES.reduce((sum, m) => sum + m.lessons.length, 0);
+            const nextModule = MODULES.find(m => {
+                const moduleLessons = m.lessons.map(l => `${m.id}_${l.id}`);
+                const completedInModule = moduleLessons.filter(l => appState.progress.completedLessons.includes(l));
+                return completedInModule.length < m.lessons.length;
+            });
+            
+            const nextLesson = nextModule?.lessons.find(l => !appState.progress.completedLessons.includes(`${nextModule.id}_${l.id}`));
+            
+            return `
+                <div class="container mx-auto px-4 py-6 space-y-6 animate-slide-in">
+                    <!-- Welcome Banner -->
+                    <div class="bg-gradient-to-r from-indigo-500 to-purple-600 rounded-2xl p-6 text-white">
+                        <h2 class="text-2xl font-bold mb-2">¡Hola, ${appState.user.name}! 👋</h2>
+                        <p class="opacity-90">Keep your streak alive! You're doing amazing!</p>
+                    </div>
+                    
+                    <!-- Next Up Section -->
+                    ${nextLesson ? `
+                        <div class="bg-white rounded-2xl shadow-sm p-6 border-2 border-indigo-200">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-semibold text-gray-800">📚 What's Next?</h3>
+                                <span class="text-sm text-indigo-600 font-medium">Recommended</span>
+                            </div>
+                            <div class="flex items-center justify-between flex-wrap gap-4">
+                                <div>
+                                    <p class="text-sm text-indigo-600 font-medium">${nextModule.title}</p>
+                                    <h4 class="text-xl font-bold text-gray-800 mt-1">${nextLesson.title}</h4>
+                                    <div class="flex items-center space-x-3 mt-2 text-sm text-gray-500">
+                                        <span><i class="far fa-clock"></i> ${nextLesson.duration}</span>
+                                        <span><i class="fas fa-star text-yellow-500"></i> ${nextLesson.points} points</span>
+                                    </div>
+                                </div>
+                                <button onclick="startLesson(${nextModule.id}, ${nextLesson.id})" class="bg-indigo-600 text-white px-6 py-3 rounded-xl hover:bg-indigo-700 transition transform hover:scale-105">
+                                    Continue Learning →
+                                </button>
+                            </div>
+                        </div>
+                    ` : `
+                        <div class="bg-green-100 rounded-2xl p-6 text-center">
+                            <i class="fas fa-trophy text-4xl text-green-600 mb-2"></i>
+                            <h3 class="text-xl font-bold text-green-800">Congratulations Graduate! 🎓</h3>
+                            <p class="text-green-700">You've completed all modules! Keep practicing to maintain your streak!</p>
+                        </div>
+                    `}
+                    
+                    <!-- Stats Grid -->
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="bg-white rounded-xl p-4 text-center shadow-sm">
+                            <i class="fas fa-check-circle text-green-500 text-2xl mb-2"></i>
+                            <p class="text-2xl font-bold">${completedCount}</p>
+                            <p class="text-sm text-gray-600">Lessons Done</p>
+                        </div>
+                        <div class="bg-white rounded-xl p-4 text-center shadow-sm">
+                            <i class="fas fa-fire text-orange-500 text-2xl mb-2"></i>
+                            <p class="text-2xl font-bold">${appState.user.currentStreak}</p>
+                            <p class="text-sm text-gray-600">Day Streak</p>
+                        </div>
+                        <div class="bg-white rounded-xl p-4 text-center shadow-sm">
+                            <i class="fas fa-trophy text-yellow-500 text-2xl mb-2"></i>
+                            <p class="text-2xl font-bold">${appState.user.badges.length}</p>
+                            <p class="text-sm text-gray-600">Badges</p>
+                        </div>
+                        <div class="bg-white rounded-xl p-4 text-center shadow-sm">
+                            <i class="fas fa-chart-line text-purple-500 text-2xl mb-2"></i>
+                            <p class="text-2xl font-bold">${Math.round((completedCount / totalLessons) * 100)}%</p>
+                            <p class="text-sm text-gray-600">Complete</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Modules Grid -->
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">📖 All Modules</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            ${MODULES.map(module => {
+                                const moduleLessons = module.lessons.map(l => `${module.id}_${l.id}`);
+                                const completedInModule = moduleLessons.filter(l => appState.progress.completedLessons.includes(l));
+                                const progress = (completedInModule.length / module.lessons.length) * 100;
+                                const isLocked = module.id > 1 && !appState.progress.moduleCompletions[module.id - 1] && !appState.progress.completedLessons.includes(`${module.id-1}_${module.lessons[module.lessons.length-1].id}`);
+                                
+                                if (isLocked && !appState.isEnrolled && module.id > 1) {
+                                    return `
+                                        <div class="bg-gray-100 rounded-xl p-6 text-center opacity-60">
+                                            <i class="fas fa-lock text-gray-400 text-3xl mb-3"></i>
+                                            <h4 class="font-semibold text-gray-600">${module.title}</h4>
+                                            <p class="text-sm text-gray-500 mt-2">Complete previous module to unlock</p>
+                                            ${!appState.isEnrolled ? `<button onclick="showPayment()" class="mt-3 bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm">Enroll Now →</button>` : ''}
+                                        </div>
+                                    `;
+                                }
+                                
+                                return `
+                                    <div class="bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-md transition cursor-pointer" onclick="selectModule(${module.id})">
+                                        <div class="bg-gradient-to-r ${module.color} p-4 text-white">
+                                            <i class="fas ${module.icon} text-2xl"></i>
+                                        </div>
+                                        <div class="p-4">
+                                            <h4 class="font-semibold text-gray-800">${module.title}</h4>
+                                            <p class="text-sm text-gray-600 mt-1">${module.description}</p>
+                                            <div class="mt-3">
+                                                <div class="flex justify-between text-xs text-gray-500 mb-1">
+                                                    <span>${completedInModule.length}/${module.lessons.length} lessons</span>
+                                                    <span>${module.pointsReward} pts</span>
+                                                </div>
+                                                <div class="w-full bg-gray-200 rounded-full h-1.5 overflow-hidden">
+                                                    <div class="bg-gradient-to-r ${module.color} h-full rounded-full" style="width: ${progress}%"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                    
+                    <!-- Leaderboard Preview -->
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                            <i class="fas fa-trophy text-yellow-500 mr-2"></i> Top Learners
+                        </h3>
+                        <div class="space-y-2">
+                            ${appState.leaderboard.slice(0, 5).map((entry, idx) => `
+                                <div class="flex items-center justify-between p-2 ${entry.name === appState.user.name ? 'bg-indigo-50 rounded-lg' : ''}">
+                                    <div class="flex items-center space-x-3">
+                                        <span class="font-bold w-8 ${idx === 0 ? 'text-yellow-500' : idx === 1 ? 'text-gray-400' : idx === 2 ? 'text-orange-500' : 'text-gray-600'}">#${idx+1}</span>
+                                        <span class="text-2xl">${entry.avatar}</span>
+                                        <span class="font-medium">${entry.name}</span>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="font-semibold text-indigo-600">${entry.points} pts</div>
+                                        <div class="text-xs text-gray-500">${entry.streak} day streak</div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function ModuleView(moduleId) {
+            const module = MODULES.find(m => m.id === moduleId);
+            if (!module) return '<div class="p-8 text-center">Module not found</div>';
+            
+            return `
+                <div class="container mx-auto px-4 py-6 animate-slide-in">
+                    <button onclick="renderView('dashboard')" class="mb-4 text-indigo-600 hover:text-indigo-800">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </button>
+                    
+                    <div class="bg-gradient-to-r ${module.color} rounded-2xl p-6 text-white mb-6">
+                        <i class="fas ${module.icon} text-3xl mb-2"></i>
+                        <h2 class="text-2xl font-bold">${module.title}</h2>
+                        <p class="opacity-90 mt-1">${module.description}</p>
+                        <div class="mt-3 flex items-center space-x-4">
+                            <span><i class="far fa-clock"></i> ~${module.lessons.length * 5} min total</span>
+                            <span><i class="fas fa-star"></i> ${module.pointsReward} module bonus</span>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        ${module.lessons.map(lesson => {
+                            const isCompleted = appState.progress.completedLessons.includes(`${module.id}_${lesson.id}`);
+                            return `
+                                <div class="bg-white rounded-xl p-4 shadow-sm flex items-center justify-between flex-wrap gap-3">
+                                    <div class="flex items-center space-x-3 flex-1">
+                                        ${isCompleted ? '<i class="fas fa-check-circle text-green-500 text-xl"></i>' : '<i class="fas fa-play-circle text-indigo-500 text-xl"></i>'}
+                                        <div>
+                                            <h4 class="font-semibold text-gray-800">${lesson.title}</h4>
+                                            <div class="flex items-center space-x-3 text-xs text-gray-500 mt-1">
+                                                <span><i class="far fa-clock"></i> ${lesson.duration}</span>
+                                                <span><i class="fas fa-star text-yellow-500"></i> ${lesson.points} points</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    ${!isCompleted ? `
+                                        <button onclick="startLesson(${module.id}, ${lesson.id})" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition text-sm">
+                                            Start →
+                                        </button>
+                                    ` : '<span class="text-green-600 text-sm">Completed ✓</span>'}
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        }
+        
+        function LessonView(moduleId, lessonId) {
+            const module = MODULES.find(m => m.id === moduleId);
+            const lesson = module?.lessons.find(l => l.id === lessonId);
+            
+            if (!lesson) return '<div class="p-8 text-center">Lesson not found</div>';
+            
+            return `
+                <div class="container mx-auto px-4 py-6 animate-slide-in">
+                    <button onclick="selectModule(${moduleId})" class="mb-4 text-indigo-600 hover:text-indigo-800">
+                        <i class="fas fa-arrow-left"></i> Back to Module
+                    </button>
+                    
+                    <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
+                        <div class="bg-gradient-to-r ${module.color} p-6 text-white">
+                            <h2 class="text-2xl font-bold">${lesson.title}</h2>
+                            <p class="opacity-90 mt-2">${lesson.content}</p>
+                        </div>
+                        
+                        <div class="p-6">
+                            <div class="mb-6">
+                                <h3 class="text-lg font-semibold text-gray-800 mb-3">Quick Quiz</h3>
+                                <div class="bg-gray-50 rounded-xl p-4">
+                                    <p class="font-medium mb-3">${lesson.quiz.question}</p>
+                                    <div class="space-y-2">
+                                        ${lesson.quiz.options.map((opt, idx) => `
+                                            <button onclick="checkQuizAnswer(${moduleId}, ${lessonId}, ${idx})" class="quiz-option w-full text-left p-3 rounded-lg bg-white border border-gray-200 hover:border-indigo-300 hover:bg-indigo-50 transition">
+                                                ${opt}
+                                            </button>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="border-t pt-6">
+                                <h3 class="text-lg font-semibold text-gray-800 mb-3">Practice Submission</h3>
+                                <p class="text-sm text-gray-600 mb-3">Write a sentence using what you learned:</p>
+                                <textarea id="submissionText" rows="3" class="w-full border border-gray-300 rounded-lg p-3 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200" placeholder="Escribe una frase en español..."></textarea>
+                                <button onclick="submitWork(${moduleId}, ${lessonId})" class="mt-3 bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 transition">
+                                    Get AI Feedback 🤖
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function AIFeedbackModal() {
+            if (!appState.showAIFeedback || !appState.currentSubmission) return '';
+            
+            const feedback = appState.currentSubmission.feedback;
+            
+            return `
+                <div class="fixed inset-0 bg-black bg-opacity-50 modal-backdrop flex items-center justify-center z-50 p-4" onclick="closeAIFeedback()">
+                    <div class="bg-white rounded-2xl max-w-md w-full p-6 animate-slide-in" onclick="event.stopPropagation()">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-xl font-bold text-gray-800">🤖 AI Feedback</h3>
+                            <button onclick="closeAIFeedback()" class="text-gray-400 hover:text-gray-600">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <div class="bg-green-50 rounded-xl p-4">
+                                <div class="flex items-center space-x-2 mb-2">
+                                    <i class="fas fa-check-circle text-green-600"></i>
+                                    <h4 class="font-semibold text-green-800">What you did well</h4>
+                                </div>
+                                <p class="text-green-700 text-sm">${feedback.strengths}</p>
+                            </div>
+                            
+                            <div class="bg-yellow-50 rounded-xl p-4">
+                                <div class="flex items-center space-x-2 mb-2">
+                                    <i class="fas fa-chart-line text-yellow-600"></i>
+                                    <h4 class="font-semibold text-yellow-800">Where to improve</h4>
+                                </div>
+                                <p class="text-yellow-700 text-sm">${feedback.improvements}</p>
+                            </div>
+                            
+                            <div class="bg-indigo-50 rounded-xl p-4">
+                                <div class="flex items-center space-x-2 mb-2">
+                                    <i class="fas fa-bullhorn text-indigo-600"></i>
+                                    <h4 class="font-semibold text-indigo-800">Next action</h4>
+                                </div>
+                                <p class="text-indigo-700 text-sm">${feedback.nextAction}</p>
+                            </div>
+                        </div>
+                        
+                        <button onclick="closeAIFeedback()" class="mt-6 w-full bg-indigo-600 text-white py-2 rounded-lg hover:bg-indigo-700 transition">
+                            Got it! Continue learning
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function PaymentModal() {
+            if (!appState.showPaymentModal) return '';
+            
+            return `
+                <div class="fixed inset-0 bg-black bg-opacity-50 modal-backdrop flex items-center justify-center z-50 p-4" onclick="closePaymentModal()">
+                    <div class="bg-white rounded-2xl max-w-md w-full p-6 animate-slide-in" onclick="event.stopPropagation()">
+                        <div class="text-center mb-4">
+                            <i class="fas fa-gem text-4xl text-indigo-600 mb-2"></i>
+                            <h3 class="text-2xl font-bold text-gray-800">Unlock Full Access</h3>
+                            <p class="text-gray-600 mt-2">Get lifetime access to all 8 modules + AI feedback</p>
+                        </div>
+                        
+                        <div class="bg-gray-50 rounded-xl p-4 mb-6">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-semibold">One-time payment</span>
+                                <span class="text-2xl font-bold text-indigo-600">$49</span>
+                            </div>
+                            <div class="space-y-2 text-sm text-gray-600">
+                                <p><i class="fas fa-check text-green-500 mr-2"></i> All 8 modules with Spanish content</p>
+                                <p><i class="fas fa-check text-green-500 mr-2"></i> AI-powered personalized feedback</p>
+                                <p><i class="fas fa-check text-green-500 mr-2"></i> Badges & achievements</p>
+                                <p><i class="fas fa-check text-green-500 mr-2"></i> Community access</p>
+                                <p><i class="fas fa-check text-green-500 mr-2"></i> Lifetime updates</p>
+                            </div>
+                        </div>
+                        
+                        <button onclick="processPayment()" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-3 rounded-xl font-semibold hover:shadow-lg transition">
+                            Enroll Now - $49
+                        </button>
+                        
+                        <button onclick="closePaymentModal()" class="w-full mt-3 text-gray-500 text-sm py-2">
+                            Maybe later
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function CommunityView() {
+            return `
+                <div class="container mx-auto px-4 py-6 animate-slide-in">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-bold text-gray-800">💬 Community Hub</h2>
+                        <button onclick="showNewPostModal()" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700">
+                            <i class="fas fa-plus"></i> New Post
+                        </button>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        ${appState.community.posts.map(post => `
+                            <div class="bg-white rounded-xl shadow-sm p-4">
+                                <div class="flex items-start space-x-3">
+                                    <div class="w-10 h-10 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full flex items-center justify-center text-white font-bold">
+                                        ${post.userName[0]}
+                                    </div>
+                                    <div class="flex-1">
+                                        <div class="flex items-center space-x-2 mb-1">
+                                            <span class="font-semibold text-gray-800">${post.userName}</span>
+                                            <span class="text-xs text-gray-500">${new Date(post.createdAt).toLocaleDateString()}</span>
+                                        </div>
+                                        <p class="text-gray-700">${post.content}</p>
+                                        <div class="flex items-center space-x-4 mt-3">
+                                            <button class="text-gray-500 hover:text-red-500 text-sm">
+                                                <i class="far fa-heart"></i> ${post.likes}
+                                            </button>
+                                            <button class="text-gray-500 hover:text-indigo-500 text-sm" onclick="showComments(${post.id})">
+                                                <i class="far fa-comment"></i> ${post.comments.length}
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+        
+        function BadgesView() {
+            return `
+                <div class="container mx-auto px-4 py-6 animate-slide-in">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6">🏆 Your Achievements</h2>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                        ${BADGES.map(badge => {
+                            const earned = appState.user.badges.find(b => b.id === badge.id);
+                            return `
+                                <div class="bg-white rounded-xl p-4 text-center ${earned ? 'shadow-md' : 'opacity-50 grayscale'}">
+                                    <i class="fas ${badge.icon} text-3xl ${earned ? 'text-yellow-500' : 'text-gray-400'} mb-2"></i>
+                                    <h4 class="font-semibold text-sm text-gray-800">${badge.name}</h4>
+                                    <p class="text-xs text-gray-500 mt-1">${badge.description}</p>
+                                    ${earned ? '<span class="text-green-500 text-xs mt-2 inline-block">✓ Earned</span>' : '<span class="text-gray-400 text-xs mt-2 inline-block">🔒 Locked</span>'}
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        }
+        
+        function Toast() {
+            if (!appState.showToast) return '';
+            const { message, type } = appState.showToast;
+            const bgColor = type === 'success' ? 'bg-green-500' : type === 'warning' ? 'bg-yellow-500' : 'bg-blue-500';
+            return `
+                <div class="fixed bottom-4 left-1/2 transform -translate-x-1/2 z-50 animate-slide-in">
+                    <div class="${bgColor} text-white px-6 py-3 rounded-full shadow-lg flex items-center space-x-2">
+                        <i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'warning' ? 'fa-exclamation-triangle' : 'fa-info-circle'}"></i>
+                        <span>${message}</span>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // ==================== RENDER ENGINE ====================
+        
+        function render() {
+            const app = document.getElementById('app');
+            let content = '';
+            
+            if (!appState.isEnrolled && appState.currentView !== 'payment') {
+                content = `
+                    <div class="min-h-screen flex items-center justify-center p-4">
+                        <div class="max-w-md w-full bg-white rounded-2xl shadow-xl p-8 text-center animate-slide-in">
+                            <i class="fas fa-language text-6xl text-indigo-600 mb-4"></i>
+                            <h1 class="text-3xl font-bold text-gray-800 mb-2">Welcome to LingoMaster</h1>
+                            <p class="text-gray-600 mb-6">Master Spanish with AI-powered lessons, gamification, and community support</p>
+                            
+                            <div class="space-y-3 text-left mb-6">
+                                <div class="flex items-center space-x-3">
+                                    <i class="fas fa-check-circle text-green-500"></i>
+                                    <span>8 comprehensive modules</span>
+                                </div>
+                                <div class="flex items-center space-x-3">
+                                    <i class="fas fa-check-circle text-green-500"></i>
+                                    <span>AI-powered personalized feedback</span>
+                                </div>
+                                <div class="flex items-center space-x-3">
+                                    <i class="fas fa-check-circle text-green-500"></i>
+                                    <span>Earn badges & achievements</span>
+                                </div>
+                                <div class="flex items-center space-x-3">
+                                    <i class="fas fa-check-circle text-green-500"></i>
+                                    <span>Join community discussions</span>
+                                </div>
+                            </div>
+                            
+                            <button onclick="showPayment()" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-3 rounded-xl font-semibold hover:shadow-lg transition">
+                                Start Free Preview → Try Module 1
+                            </button>
+                            <p class="text-xs text-gray-500 mt-4">Module 1 is free! Upgrade to unlock all 8 modules</p>
+                        </div>
+                    </div>
+                `;
+            } else {
+                content = `
+                    ${Header()}
+                    <div class="pb-20">
+                        ${appState.currentView === 'dashboard' ? Dashboard() : ''}
+                        ${appState.currentView === 'module' ? ModuleView(appState.selectedModule) : ''}
+                        ${appState.currentView === 'lesson' ? LessonView(appState.selectedModule, appState.selectedLesson) : ''}
+                        ${appState.currentView === 'community' ? CommunityView() : ''}
+                        ${appState.currentView === 'badges' ? BadgesView() : ''}
+                    </div>
+                    
+                    <!-- Bottom Navigation -->
+                    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t shadow-lg">
+                        <div class="flex justify-around py-2">
+                            <button onclick="renderView('dashboard')" class="flex flex-col items-center p-2 ${appState.currentView === 'dashboard' ? 'text-indigo-600' : 'text-gray-500'}">
+                                <i class="fas fa-home text-xl"></i>
+                                <span class="text-xs mt-1">Home</span>
+                            </button>
+                            <button onclick="renderView('badges')" class="flex flex-col items-center p-2 ${appState.currentView === 'badges' ? 'text-indigo-600' : 'text-gray-500'}">
+                                <i class="fas fa-trophy text-xl"></i>
+                                <span class="text-xs mt-1">Badges</span>
+                            </button>
+                            <button onclick="renderView('community')" class="flex flex-col items-center p-2 ${appState.currentView === 'community' ? 'text-indigo-600' : 'text-gray-500'}">
+                                <i class="fas fa-users text-xl"></i>
+                                <span class="text-xs mt-1">Community</span>
+                            </button>
+                        </div>
+                    </nav>
+                `;
+            }
+            
+            content += AIFeedbackModal();
+            content += PaymentModal();
+            content += Toast();
+            
+            app.innerHTML = content;
+        }
+        
+        // ==================== GLOBAL FUNCTIONS ====================
+        
+        window.renderView = (view, param1, param2) => {
+            appState.currentView = view;
+            if (view === 'module') appState.selectedModule = param1;
+            if (view === 'lesson') {
+                appState.selectedModule = param1;
+                appState.selectedLesson = param2;
+            }
+            render();
+        };
+        
+        window.selectModule = (moduleId) => {
+            renderView('module', moduleId);
+        };
+        
+        window.startLesson = (moduleId, lessonId) => {
+            renderView('lesson', moduleId, lessonId);
+        };
+        
+        window.checkQuizAnswer = (moduleId, lessonId, selectedIndex) => {
+            const module = MODULES.find(m => m.id === moduleId);
+            const lesson = module.lessons.find(l => l.id === lessonId);
+            
+            if (selectedIndex === lesson.quiz.correct) {
+                showToast("✓ Correct! Great job! +10 bonus points!", "success");
+                addPoints(10, "Quiz bonus!");
+                completeLesson(moduleId, lessonId, 100);
+                renderView('module', moduleId);
+            } else {
+                showToast("✗ Not quite right. Try again! The correct answer is: " + lesson.quiz.options[lesson.quiz.correct], "warning");
+                const buttons = document.querySelectorAll('.quiz-option');
+                buttons[lesson.quiz.correct]?.classList.add('bg-green-100', 'border-green-500');
+                buttons[selectedIndex]?.classList.add('bg-red-100', 'border-red-500');
+            }
+        };
+        
+        window.submitWork = async (moduleId, lessonId) => {
+            const textarea = document.getElementById('submissionText');
+            const text = textarea?.value;
+            
+            if (!text || text.trim().length < 3) {
+                showToast("Please write at least 3 words for feedback", "warning");
+                return;
+            }
+            
+            handleSubmission(moduleId, lessonId, text);
+        };
+        
+        window.closeAIFeedback = () => {
+            appState.showAIFeedback = false;
+            appState.currentSubmission = null;
+            render();
+        };
+        
+        window.showPayment = () => {
+            appState.showPaymentModal = true;
+            render();
+        };
+        
+        window.closePaymentModal = () => {
+            appState.showPaymentModal = false;
+            render();
+        };
+        
+        window.processPayment = () => {
+            // Simulate Stripe checkout
+            showToast("Processing payment...", "info");
+            setTimeout(() => {
+                enrollUser();
+                closePaymentModal();
+            }, 1500);
+        };
+        
+        window.showNewPostModal = () => {
+            const content = prompt("What's on your mind about learning Spanish?");
+            if (content && content.trim()) {
+                appState.community.posts.unshift({
+                    id: Date.now(),
+                    userId: "current",
+                    userName: appState.user.name,
+                    content: content,
+                    likes: 0,
+                    comments: [],
+                    createdAt: new Date()
+                });
+                showToast("Post shared with the community!", "success");
+                render();
+            }
+        };
+        
+        // ==================== INITIALIZATION ====================
+        
+        loadState();
+        
+        // Check if user has free access to module 1
+        if (!appState.isEnrolled && appState.progress.completedLessons.length > 0) {
+            appState.isEnrolled = true;
+            saveState();
+        }
+        
+        // Update leaderboard with user data
+        const userLeaderboardEntry = appState.leaderboard.find(l => l.name === appState.user.name);
+        if (userLeaderboardEntry) {
+            userLeaderboardEntry.points = appState.user.totalPoints;
+            userLeaderboardEntry.streak = appState.user.currentStreak;
+        }
+        
+        checkStreak();
+        render();
+    </script>
+</body>
+</html>
